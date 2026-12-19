@@ -6,6 +6,13 @@ import { db } from "./common/database";
 import { AppModule } from "./app.module";
 
 async function main() {
+  console.log(`Démarrage de l'API sur le port ${process.env.PORT ?? 4000}`);
+  if (process.env.ADMIN_TOKEN) {
+    console.log(`Token d'administration chargé : ${process.env.ADMIN_TOKEN.slice(0, 3)}...`);
+  } else {
+    console.error("ATTENTION : Aucun ADMIN_TOKEN n'est défini dans l'environnement !");
+  }
+
   // Migration initiale des destinations (seulement si la table est vide)
   if (!db.prepare("SELECT 1 FROM destinations").get()) {
     console.log("Initialisation des données par défaut...");
@@ -27,7 +34,11 @@ async function main() {
   }
 
   const app = await NestFactory.create(AppModule);
-  app.enableCors({ origin: process.env.WEB_ORIGIN ?? "http://localhost:3000" });
+  app.enableCors({
+    origin: process.env.WEB_ORIGIN ?? "http://localhost:3000",
+    allowedHeaders: ["Content-Type", "x-admin-token"],
+    methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+  });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
   await app.listen(process.env.PORT ?? 4000);
 }

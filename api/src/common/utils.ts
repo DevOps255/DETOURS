@@ -9,5 +9,16 @@ export function limiter(ip: string) {
 }
 
 export function verifierAdmin(token?: string) {
-  if (!process.env.ADMIN_TOKEN || token !== process.env.ADMIN_TOKEN) throw new UnauthorizedException();
+  const secret = process.env.ADMIN_TOKEN?.trim();
+  const received = token?.trim();
+
+  if (!secret) {
+    console.error("ERREUR CRITIQUE : ADMIN_TOKEN n'est pas défini dans le fichier .env de l'API.");
+    throw new UnauthorizedException("Configuration serveur manquante");
+  }
+
+  if (received !== secret) {
+    console.warn(`Tentative d'accès refusée. Token reçu: ${token ? "présent" : "absent"} (longueur: ${token?.length}, secret_longueur: ${process.env.ADMIN_TOKEN?.length})`);
+    throw new UnauthorizedException("Code invalide");
+  }
 }

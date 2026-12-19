@@ -10,7 +10,7 @@ export const EditDest = () => (
     <NumberInput source="prix" validate={required()} />
     <NumberInput source="jours" validate={required()} />
     <ArrayInput source="aVoir" label="Points d'intérêt">
-      <SimpleFormIterator><TextInput label="Point" /></SimpleFormIterator>
+      <SimpleFormIterator><TextInput source="" label="Point" /></SimpleFormIterator>
     </ArrayInput>
   </SimpleForm></Edit>
 );
@@ -25,7 +25,7 @@ export const CreaDest = () => (
     <NumberInput source="prix" validate={required()} />
     <NumberInput source="jours" validate={required()} />
     <ArrayInput source="aVoir" label="Points d'intérêt">
-      <SimpleFormIterator><TextInput label="Point" /></SimpleFormIterator>
+      <SimpleFormIterator><TextInput source="" label="Point" /></SimpleFormIterator>
     </ArrayInput>
   </SimpleForm></Create>
 );

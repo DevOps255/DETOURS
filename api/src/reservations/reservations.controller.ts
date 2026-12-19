@@ -1,74 +1,147 @@
 import { BadRequestException, Body, ConflictException, Controller, Get, Headers, Ip, NotFoundException, Param, Patch, Post, Query, ServiceUnavailableException } from "@nestjs/common";
-import { randomBytes } from "crypto";
 import { db } from "../common/database";
 import { limiter, verifierAdmin } from "../common/utils";
 import { Depart, Paiement, Reservation } from "../dto";
 
-const DEPARTS = `SELECT d.*, d.places - COALESCE((SELECT SUM(r.personnes) FROM reservations r WHERE r.departId = d.id
-  AND (r.statut = 'payee' OR (r.statut = 'en_attente' AND r.expireLe > unixepoch()))), 0) AS libres FROM departs d`;
-
-function trouver(id: string): any {
-  const r: any = db.prepare("SELECT r.*, d.destination, d.date FROM reservations r JOIN departs d ON d.id = r.departId WHERE r.id = ?").get(id);
+async function trouver(id: string): Promise<any> {
+  const r = await db.reservation.findUnique({
+    where: { id },
+    include: { depart: true }
+  });
   if (!r) throw new NotFoundException();
-  if (r.statut === "en_attente" && r.expireLe <= Date.now() / 1000) r.statut = "expiree";
-  const { telephone, ...publique } = r;
-  return publique;
+  
+  let statut = r.statut;
+  if (statut === "en_attente" && r.expireLe <= BigInt(Math.floor(Date.now() / 1000))) {
+    statut = "expiree";
+  }
+
+  return {
+    id: r.id,
+    departId: r.departId,
+    nom: r.nom,
+    personnes: r.personnes,
+    total: r.total,
+    acompte: r.acompte,
+    operateur: r.operateur,
+    statut,
+    expireLe: r.expireLe.toString(),
+    destination: r.depart.destination,
+    date: r.depart.date
+  };
+}
+
+async function getDepartsWithLibres(where: any = {}) {
+  const now = BigInt(Math.floor(Date.now() / 1000));
+  const departs = await db.depart.findMany({
+    where,
+    include: {
+      reservations: {
+        where: {
+          OR: [
+            { statut: "payee" },
+            { AND: [{ statut: "en_attente" }, { expireLe: { gt: now } }] }
+          ]
+        }
+      }
+    }
+  });
+
+  return departs.map(d => ({
+    ...d,
+    libres: d.places - d.reservations.reduce((sum, r) => sum + r.personnes, 0)
+  }));
 }
 
 @Controller()
 export class ReservationsController {
   @Get("departs")
-  departs(@Query("destination") destination = "") {
-    return db.prepare(`${DEPARTS} WHERE d.destination = ? AND d.date > date('now') ORDER BY d.date`).all(destination);
+  async departs(@Query("destination") destination = "") {
+    const now = new Date().toISOString().slice(0, 10);
+    const results = await getDepartsWithLibres({
+      destination: destination || undefined,
+      date: { gt: now }
+    });
+    return results.sort((a, b) => a.date.localeCompare(b.date));
   }
 
   @Post("reservations")
-  reserver(@Body() r: Reservation, @Ip() ip: string) {
+  async reserver(@Body() r: Reservation, @Ip() ip: string) {
     limiter("r" + ip);
-    const d: any = db.prepare(`${DEPARTS} WHERE d.id = ? AND d.date > date('now')`).get(r.departId);
+    const nowStr = new Date().toISOString().slice(0, 10);
+    const ds = await getDepartsWithLibres({ id: r.departId, date: { gt: nowStr } });
+    const d = ds[0];
+    
     if (!d) throw new BadRequestException("Départ indisponible");
     if (r.personnes > d.libres) throw new ConflictException("Plus assez de places");
-    const id = randomBytes(8).toString("hex");
+    
     const total = d.prix * r.personnes;
-    db.prepare("INSERT INTO reservations VALUES (?,?,?,?,?,?,?,NULL,'en_attente',?)")
-      .run(id, r.departId, r.nom, r.telephone, r.personnes, total, Math.ceil(total * 0.3), Math.floor(Date.now() / 1000) + 900);
-    return { id };
+    const res = await db.reservation.create({
+      data: {
+        departId: r.departId,
+        nom: r.nom,
+        telephone: r.telephone,
+        personnes: r.personnes,
+        total: total,
+        acompte: Math.ceil(total * 0.3),
+        statut: "en_attente",
+        expireLe: BigInt(Math.floor(Date.now() / 1000) + 900)
+      }
+    });
+    return { id: res.id };
   }
 
   @Get("reservations/:id")
   voir(@Param("id") id: string) { return trouver(id); }
 
   @Post("reservations/:id/paiement")
-  payer(@Param("id") id: string, @Body() p: Paiement) {
+  async payer(@Param("id") id: string, @Body() p: Paiement) {
     if (process.env.PAIEMENT_SIMULE !== "1") throw new ServiceUnavailableException("Paiement non configuré");
-    if (trouver(id).statut !== "en_attente") throw new ConflictException("Réservation expirée ou déjà payée");
-    db.prepare("UPDATE reservations SET statut = 'payee', operateur = ? WHERE id = ?").run(p.operateur, id);
+    const r = await trouver(id);
+    if (r.statut !== "en_attente") throw new ConflictException("Réservation expirée ou déjà payée");
+    
+    await db.reservation.update({
+      where: { id },
+      data: { statut: "payee", operateur: p.operateur }
+    });
     return trouver(id);
   }
 
   @Get("admin/reservations")
-  toutes(@Headers("x-admin-token") t?: string) {
+  async toutes(@Headers("x-admin-token") t?: string) {
     verifierAdmin(t);
-    return db.prepare("SELECT r.*, d.destination, d.date FROM reservations r JOIN departs d ON d.id = r.departId ORDER BY r.expireLe DESC").all();
+    const rs = await db.reservation.findMany({
+      include: { depart: true },
+      orderBy: { expireLe: "desc" }
+    });
+    return rs.map(r => ({
+      ...r,
+      expireLe: r.expireLe.toString(),
+      destination: r.depart.destination,
+      date: r.depart.date
+    }));
   }
 
   @Patch("admin/reservations/:id")
-  modifierReservation(@Param("id") id: string, @Body() r: any, @Headers("x-admin-token") t?: string) {
+  async modifierReservation(@Param("id") id: string, @Body() r: any, @Headers("x-admin-token") t?: string) {
     verifierAdmin(t);
-    const keys = Object.keys(r).filter(k => ["nom", "telephone", "statut"].includes(k));
-    if (keys.length === 0) return { id };
-    const setClause = keys.map(k => `${k} = ?`).join(", ");
-    db.prepare(`UPDATE reservations SET ${setClause} WHERE id = ?`).run(...keys.map(k => r[k]), id);
-    return { id, ...r };
+    const data: any = {};
+    if (r.nom) data.nom = r.nom;
+    if (r.telephone) data.telephone = r.telephone;
+    if (r.statut) data.statut = r.statut;
+    
+    if (Object.keys(data).length === 0) return { id };
+    return db.reservation.update({ where: { id }, data });
   }
 
   @Get("admin/departs")
-  stock(@Headers("x-admin-token") t?: string) { verifierAdmin(t); return db.prepare(DEPARTS).all(); }
+  stock(@Headers("x-admin-token") t?: string) { 
+    verifierAdmin(t); 
+    return getDepartsWithLibres(); 
+  }
 
   @Post("admin/departs")
   ajouter(@Body() d: Depart, @Headers("x-admin-token") t?: string) {
     verifierAdmin(t);
-    const { lastInsertRowid } = db.prepare("INSERT INTO departs (destination, date, places, prix) VALUES (?,?,?,?)").run(d.destination, d.date, d.places, d.prix);
-    return { id: Number(lastInsertRowid), ...d };
+    return db.depart.create({ data: d });
   }
 }

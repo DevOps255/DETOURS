@@ -6,35 +6,30 @@ import { DestinationDetail } from "../dto";
 @Controller("destinations")
 export class PublicDestinationsController {
   @Get()
-  liste() { return db.prepare("SELECT * FROM destinations").all(); }
+  liste() { return db.destination.findMany(); }
 }
 
 @Controller("admin/destinations")
 export class AdminDestinationsController {
   @Get()
-  liste(@Headers("x-admin-token") t?: string) { verifierAdmin(t); return db.prepare("SELECT * FROM destinations").all(); }
+  liste(@Headers("x-admin-token") t?: string) { verifierAdmin(t); return db.destination.findMany(); }
 
   @Post()
-  creer(@Body() d: DestinationDetail, @Headers("x-admin-token") t?: string) {
+  async creer(@Body() d: DestinationDetail, @Headers("x-admin-token") t?: string) {
     verifierAdmin(t);
-    db.prepare("INSERT INTO destinations VALUES (?,?,?,?,?,?,?,?)").run(d.id, d.nom, d.region, d.img, d.resume, d.aVoir, d.prix, d.jours);
-    return d;
+    return db.destination.create({ data: d });
   }
 
   @Patch(":id")
-  modifier(@Param("id") id: string, @Body() d: Partial<DestinationDetail>, @Headers("x-admin-token") t?: string) {
+  async modifier(@Param("id") id: string, @Body() d: Partial<DestinationDetail>, @Headers("x-admin-token") t?: string) {
     verifierAdmin(t);
-    const keys = Object.keys(d).filter(k => k !== "id");
-    if (keys.length === 0) return { id };
-    const setClause = keys.map(k => `${k} = ?`).join(", ");
-    db.prepare(`UPDATE destinations SET ${setClause} WHERE id = ?`).run(...keys.map(k => (d as any)[k]), id);
-    return { id, ...d };
+    const { id: _, ...data } = d;
+    return db.destination.update({ where: { id }, data });
   }
 
   @Delete(":id")
-  supprimer(@Param("id") id: string, @Headers("x-admin-token") t?: string) {
+  async supprimer(@Param("id") id: string, @Headers("x-admin-token") t?: string) {
     verifierAdmin(t);
-    db.prepare("DELETE FROM destinations WHERE id = ?").run(id);
-    return { id };
+    return db.destination.delete({ where: { id } });
   }
 }

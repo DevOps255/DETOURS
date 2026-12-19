@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Demande {
+  id          String   @id @default(uuid())
+  recueLe     String
+  nom         String
+  telephone   String
+  destination String
+  date        String
+  personnes   Int
+  message     String?
+  statut      String   @default("nouvelle")
+
+  @@map("demandes")
+}
+
+model Abonne {
+  email String @id
+
+  @@map("abonnes")
+}
+
+model Destination {
+  id      String   @id
+  nom     String
+  region  String
+  img     String
+  resume  String
+  aVoir   String   // JSON string array
+  prix    Int
+  jours   Int
+  departs Depart[]
+
+  @@map("destinations")
+}
+
+model Depart {
+  id           Int           @id @default(autoincrement())
+  destination  String
+  date         String
+  places       Int
+  prix         Int
+  dest         Destination   @relation(fields: [destination], references: [id])
+  reservations Reservation[]
+
+  @@map("departs")
+}
+
+model Reservation {
+  id         String @id @default(uuid())
+  departId   Int
+  nom        String
+  telephone  String
+  personnes  Int
+  total      Int
+  acompte    Int?
+  operateur  String?
+  statut     String
+  expireLe   BigInt
+  depart     Depart @relation(fields: [departId], references: [id])
+
+  @@map("reservations")
+}

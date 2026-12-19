@@ -5,8 +5,12 @@ import { Abonne } from "../dto";
 @Controller("abonnes")
 export class AbonnesController {
   @Post()
-  creer(@Body() a: Abonne) {
-    db.prepare("INSERT OR IGNORE INTO abonnes VALUES (?)").run(a.email);
+  async creer(@Body() a: Abonne) {
+    try {
+      await db.abonne.create({ data: { email: a.email } });
+    } catch {
+      // Ignorer si déjà existant
+    }
     return { ok: true };
   }
 }

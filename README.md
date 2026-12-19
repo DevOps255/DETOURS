@@ -39,6 +39,18 @@ This project is configured for one-click deployment on **Render** via the `rende
 4. Environment variables (`DATABASE_URL`, `NEXT_PUBLIC_API_URL`, etc.) are configured automatically.
 5. Once deployed, retrieve the `ADMIN_TOKEN` value from the `detours-api` service settings on Render to log into the admin panel.
 
+## Déploiement sur Render
+Ce projet est configuré pour être déployé en un clic sur **Render** via le fichier `render.yaml`.
+
+1. Poussez votre code sur GitHub ou GitLab.
+2. Sur Render, allez dans **Blueprints** et connectez votre dépôt.
+3. Render créera automatiquement :
+   - Une base de données PostgreSQL.
+   - Le service Backend (API) sous NestJS.
+   - Le service Frontend (Web) sous Next.js.
+4. Les variables d'environnement (`DATABASE_URL`, `NEXT_PUBLIC_API_URL`, etc.) sont configurées automatiquement.
+5. Une fois déployé, récupérez la valeur de `ADMIN_TOKEN` dans les réglages du service `detours-api` sur Render pour vous connecter à l'admin.
+
 ## Architecture
 - **Database:** PostgreSQL (managed via Prisma).
 - **Containerization:** Docker Compose for local development, Render Blueprint for production.

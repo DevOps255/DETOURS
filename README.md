@@ -27,9 +27,21 @@ Site d’agence de voyage au Togo : Next.js (`web`) et NestJS (`api`). Node 22.1
 Site : http://localhost:3000. Panel Admin : http://localhost:3000/admin.
 Le mot de passe par défaut est celui défini dans `ADMIN_TOKEN`.
 
+## Déploiement sur Render
+Ce projet est configuré pour être déployé en un clic sur **Render** via le fichier `render.yaml`.
+
+1. Poussez votre code sur GitHub ou GitLab.
+2. Sur Render, allez dans **Blueprints** et connectez votre dépôt.
+3. Render créera automatiquement :
+   - Une base de données PostgreSQL.
+   - Le service Backend (API) sous NestJS.
+   - Le service Frontend (Web) sous Next.js.
+4. Les variables d'environnement (`DATABASE_URL`, `NEXT_PUBLIC_API_URL`, etc.) sont configurées automatiquement.
+5. Une fois déployé, récupérez la valeur de `ADMIN_TOKEN` dans les réglages du service `detours-api` sur Render pour vous connecter à l'admin.
+
 ## Architecture
 - **Base de données :** PostgreSQL (géré via Prisma).
-- **Conteneurisation :** Docker Compose pour les services d'infrastructure.
+- **Conteneurisation :** Docker Compose pour le développement local, Render Blueprint pour la production.
 - **Migration :** Script `api/src/migrate.ts` inclus pour faciliter le passage de SQLite à PostgreSQL.
 
 ## Avant la mise en ligne

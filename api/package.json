@@ -6,6 +6,7 @@
     "start": "node dist/main.js",
     "dev": "prisma generate && tsc && node dist/main.js",
     "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "db:import-sqlite": "ts-node src/migrate.ts"
   },

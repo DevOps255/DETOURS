@@ -15,7 +15,7 @@ export const Experience = () => {
           {[[destinations.length, "Destinations"], [regions.length, "Zones"], [60, "Voyageurs maximum"]].map(([n, t]) => <div key={t} className="experience__data"><h2 className="experience__number">{n}</h2><span className="experience__description">{t}</span></div>)}
         </div>
         <div className="experience__img grid">
-          <div className="experience__overlay"><img src="/img/place1.jpg" alt="" className="experience__img-one" /></div>
+          <div className="experience__overlay"><img src="/img/experience1.jpg" alt="" className="experience__img-one" /></div>
           <div className="experience__overlay"><img src="/img/experience2.jpg" alt="" className="experience__img-two" /></div>
         </div>
       </div>

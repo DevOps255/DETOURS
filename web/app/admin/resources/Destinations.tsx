@@ -1,5 +1,6 @@
 import { Create, Edit, SimpleForm, TextInput, NumberInput, ArrayInput, SimpleFormIterator, required } from "react-admin";
 
+/** Gestion des destinations dans le panel d'administration */
 export const EditDest = () => (
   <Edit redirect="list"><SimpleForm>
     <TextInput source="id" label="Slug (URL)" disabled />

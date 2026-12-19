@@ -1,6 +1,5 @@
 import { Create, Edit, SimpleForm, TextInput, NumberInput, ArrayInput, SimpleFormIterator, required } from "react-admin";
 
-/** Gestion des destinations dans le panel d'administration */
 export const EditDest = () => (
   <Edit redirect="list"><SimpleForm>
     <TextInput source="id" label="Slug (URL)" disabled />
@@ -10,8 +9,10 @@ export const EditDest = () => (
     <TextInput source="resume" multiline validate={required()} />
     <NumberInput source="prix" validate={required()} />
     <NumberInput source="jours" validate={required()} />
-    <ArrayInput source="aVoir" label="Points d'intérêt">
-      <SimpleFormIterator><TextInput source="value" label="Point" /></SimpleFormIterator>
+    <ArrayInput source="aVoir" label="Points d'interet">
+      <SimpleFormIterator>
+        <TextInput source="value" label="Point" validate={required()} />
+      </SimpleFormIterator>
     </ArrayInput>
   </SimpleForm></Edit>
 );
@@ -25,8 +26,10 @@ export const CreaDest = () => (
     <TextInput source="resume" multiline validate={required()} />
     <NumberInput source="prix" validate={required()} />
     <NumberInput source="jours" validate={required()} />
-    <ArrayInput source="aVoir" label="Points d'intérêt">
-      <SimpleFormIterator><TextInput source="value" label="Point" /></SimpleFormIterator>
+    <ArrayInput source="aVoir" label="Points d'interet">
+      <SimpleFormIterator>
+        <TextInput source="value" label="Point" validate={required()} />
+      </SimpleFormIterator>
     </ArrayInput>
   </SimpleForm></Create>
 );

@@ -4,7 +4,7 @@ import { API } from "@/lib/api";
 export const authProvider: AuthProvider = {
   login: async ({ password }) => {
     const r = await fetch(API + "/admin/verif", { headers: { "x-admin-token": password } });
-    if (!r.ok) throw new Error("Accès refusé");
+    if (!r.ok) throw new Error("Access denied");
     sessionStorage.secret = password;
   },
   logout: async () => { 

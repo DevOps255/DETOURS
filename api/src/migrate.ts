@@ -6,7 +6,7 @@ const sqlite = new DatabaseSync(process.env.DB_FILE ?? "detours.db");
 const prisma = new PrismaClient();
 
 async function migrate() {
-  console.log("Démarrage de la migration SQLite -> PostgreSQL...");
+  console.log("Starting SQLite -> PostgreSQL migration...");
 
   // Destinations
   const destinations : any[] = sqlite.prepare("SELECT * FROM destinations").all();
@@ -17,7 +17,7 @@ async function migrate() {
       create: d
     });
   }
-  console.log(`${destinations.length} destinations migrées.`);
+  console.log(`${destinations.length} destinations migrated.`);
 
   // Departs
   const departs : any[] = sqlite.prepare("SELECT * FROM departs").all();
@@ -28,7 +28,7 @@ async function migrate() {
       create: d
     });
   }
-  console.log(`${departs.length} départs migrés.`);
+  console.log(`${departs.length} departures migrated.`);
 
   // Demandes
   const demandes : any[] = sqlite.prepare("SELECT * FROM demandes").all();
@@ -39,7 +39,7 @@ async function migrate() {
       create: d
     });
   }
-  console.log(`${demandes.length} demandes migrées.`);
+  console.log(`${demandes.length} requests migrated.`);
 
   // Abonnes
   const abonnes : any[] = sqlite.prepare("SELECT * FROM abonnes").all();
@@ -50,7 +50,7 @@ async function migrate() {
       create: a
     });
   }
-  console.log(`${abonnes.length} abonnés migrés.`);
+  console.log(`${abonnes.length} subscribers migrated.`);
 
   // Reservations
   const reservations : any[] = sqlite.prepare("SELECT * FROM reservations").all();
@@ -65,9 +65,9 @@ async function migrate() {
       create: data
     });
   }
-  console.log(`${reservations.length} réservations migrées.`);
+  console.log(`${reservations.length} reservations migrated.`);
 
-  console.log("Migration terminée avec succès !");
+  console.log("Migration completed successfully!");
 }
 
 migrate()

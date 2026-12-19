@@ -1,43 +1,55 @@
 # Détours
-Site d’agence de voyage au Togo : Next.js (`web`) et NestJS (`api`). Node 22.13 ou plus.
+Travel agency website for Togo: Next.js (`web`) and NestJS (`api`). Node 22.13 or higher.
 
-## Lancement local
-1. Lancez la base de données PostgreSQL :
+## Local Development
+1. Start the PostgreSQL database:
    ```bash
    docker-compose up -d
    ```
 
-2. Configurez les variables d’environnement :
-   - Dans `api/`, créez un fichier `.env` (copiez `.env.example`). Assurez-vous que `DATABASE_URL` pointe vers votre instance PostgreSQL.
-   - Dans `web/`, créez un fichier `.env.local` (copiez `.env.local.example`).
+2. Configure environment variables:
+   - In `api/`, create a `.env` file (copy from `.env.example`). Ensure `DATABASE_URL` points to your PostgreSQL instance.
+   - In `web/`, create a `.env.local` file (copy from `.env.local.example`).
 
-3. Initialisez la base de données :
+3. Initialize the database:
    ```bash
    cd api
    npm install
    npm run db:migrate
-   # Optionnel : importer les données depuis l'ancien fichier SQLite
+   # Optional: import data from the old SQLite file
    npm run db:import-sqlite
    ```
 
-4. Lancez les serveurs :
-   - API : `cd api && npm run dev`
-   - Web : `cd web && npm install && npm run dev`
+4. Launch the servers:
+   - API: `cd api && npm run dev`
+   - Web: `cd web && npm install && npm run dev`
 
-Site : http://localhost:3000. Panel Admin : http://localhost:3000/admin.
-Le mot de passe par défaut est celui défini dans `ADMIN_TOKEN`.
+Site: http://localhost:3000. Admin Panel: http://localhost:3000/admin.
+The default password is the one defined in `ADMIN_TOKEN`.
+
+## Deployment on Render
+This project is configured for one-click deployment on **Render** via the `render.yaml` file.
+
+1. Push your code to GitHub or GitLab.
+2. On Render, go to **Blueprints** and connect your repository.
+3. Render will automatically create:
+   - A PostgreSQL database.
+   - The Backend service (API) running NestJS.
+   - The Frontend service (Web) running Next.js.
+4. Environment variables (`DATABASE_URL`, `NEXT_PUBLIC_API_URL`, etc.) are configured automatically.
+5. Once deployed, retrieve the `ADMIN_TOKEN` value from the `detours-api` service settings on Render to log into the admin panel.
 
 ## Architecture
-- **Base de données :** PostgreSQL (géré via Prisma).
-- **Conteneurisation :** Docker Compose pour les services d'infrastructure.
-- **Migration :** Script `api/src/migrate.ts` inclus pour faciliter le passage de SQLite à PostgreSQL.
+- **Database:** PostgreSQL (managed via Prisma).
+- **Containerization:** Docker Compose for local development, Render Blueprint for production.
+- **Migration:** `api/src/migrate.ts` script included to facilitate the transition from SQLite to PostgreSQL.
 
-## Avant la mise en ligne
-- Remplacer les photos de `web/public/img` (ce sont celles du modèle). Les destinations gérées dans l'admin acceptent des noms de fichiers (ex: `ma_photo.jpg`) ou des URLs complètes.
-- Choisir le nom et les prix (`web/lib/data.ts`), inventés pour l’instant ; remplacer la vidéo (`web/public/video`), faire valider les textes des destinations, ajouter les vrais contacts.
-- Sauvegarder régulièrement la base de données PostgreSQL.
+## Before Going Live
+- Replace photos in `web/public/img` (they are currently placeholders). Destinations managed in the admin accept filenames (e.g., `my_photo.jpg`) or full URLs.
+- Choose names and prices (`web/lib/data.ts`), currently invented; replace the video (`web/public/video`), validate destination texts, add real contact info.
+- Regularly backup the PostgreSQL database.
 
-Design d’origine : Bedimcode.
+Original Design: Bedimcode.
 
-## Paiement
-Simulé : aucun argent ne circule. Ne pas définir `PAIEMENT_SIMULE` en production. Placer les logos officiels dans `web/public/paiement/mixx.png` et `flooz.png`.
+## Payment
+Simulated: no real money is processed. Do not set `PAIEMENT_SIMULE` in production. Place official logos in `web/public/paiement/mixx.png` and `flooz.png`.

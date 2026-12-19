@@ -10,11 +10,11 @@ export const getDestinations = async (): Promise<Destination[]> => {
     const raw = await r.json();
     return raw.map((d: any) => ({
       ...d,
-      slug: d.id, // On utilise l'ID comme slug pour la compatibilité
+      slug: d.id, // Use ID as slug for compatibility
       aVoir: typeof d.aVoir === "string" ? JSON.parse(d.aVoir) : d.aVoir
     }));
   } catch (e) {
-    console.error("Erreur chargement destinations", e);
+    console.error("Error loading destinations", e);
     return [];
   }
 };

@@ -4,6 +4,6 @@ import "dotenv/config";
 export const db = new PrismaClient();
 
 /**
- * Note: L'initialisation des tables se fait maintenant via Prisma Migrate.
- * Voir api/prisma/schema.prisma
+ * Note: Table initialization is now handled via Prisma Migrate.
+ * See api/prisma/schema.prisma
  */

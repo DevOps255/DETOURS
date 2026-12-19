@@ -9,7 +9,7 @@ export class AbonnesController {
     try {
       await db.abonne.create({ data: { email: a.email } });
     } catch {
-      // Ignorer si déjà existant
+      // Ignore if already exists
     }
     return { ok: true };
   }

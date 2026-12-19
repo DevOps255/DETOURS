@@ -71,8 +71,8 @@ export class ReservationsController {
     const ds = await getDepartsWithLibres({ id: r.departId, date: { gt: nowStr } });
     const d = ds[0];
     
-    if (!d) throw new BadRequestException("Départ indisponible");
-    if (r.personnes > d.libres) throw new ConflictException("Plus assez de places");
+    if (!d) throw new BadRequestException("Departure unavailable");
+    if (r.personnes > d.libres) throw new ConflictException("Not enough seats available");
     
     const total = d.prix * r.personnes;
     const res = await db.reservation.create({
@@ -95,9 +95,9 @@ export class ReservationsController {
 
   @Post("reservations/:id/paiement")
   async payer(@Param("id") id: string, @Body() p: Paiement) {
-    if (process.env.PAIEMENT_SIMULE !== "1") throw new ServiceUnavailableException("Paiement non configuré");
+    if (process.env.PAIEMENT_SIMULE !== "1") throw new ServiceUnavailableException("Payment not configured");
     const r = await trouver(id);
-    if (r.statut !== "en_attente") throw new ConflictException("Réservation expirée ou déjà payée");
+    if (r.statut !== "en_attente") throw new ConflictException("Reservation expired or already paid");
     
     await db.reservation.update({
       where: { id },

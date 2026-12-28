@@ -4,6 +4,7 @@ import { NestFactory } from "@nestjs/core";
 import { ValidationPipe } from "@nestjs/common";
 import { db } from "./common/database";
 import { AppModule } from "./app.module";
+import { seedDestinations, seedDeparts } from "./database/seeders";
 
 async function main() {
   console.log(`Starting API on port ${process.env.PORT ?? 4000}`);
@@ -13,31 +14,9 @@ async function main() {
     console.error("WARNING: No ADMIN_TOKEN defined in environment!");
   }
 
-  // Initial destination migration (only if table is empty)
-  if (await db.destination.count() === 0) {
-    console.log("Initializing default data...");
-    const d = [
-      { id: "koutammakou", nom: "Koutammakou", region: "Kara", img: "koutammakou.jpg", resume: "Le pays des Batammariba et leurs maisons-tours en terre, inscrit au patrimoine mondial de l’UNESCO.", aVoir: JSON.stringify(["Les takienta, maisons à étage en terre", "Les paysages de Nadoba", "Une visite avec un guide du village"]), prix: 145000, jours: 3 },
-      { id: "kpalime", nom: "Kpalimé", region: "Plateaux", img: "kpalime.jpg", resume: "Collines boisées, cascades et ateliers d’artisans.", aVoir: JSON.stringify(["Le mont Agou", "Les cascades des environs", "Le centre artisanal"]), prix: 65000, jours: 2 },
-      { id: "togoville", nom: "Togoville", region: "Maritime", img: "togoville.jpg", resume: "Une ville historique au bord du lac Togo, qu’on rejoint en pirogue.", aVoir: JSON.stringify(["La traversée du lac", "La cathédrale", "Les lieux de mémoire de la ville"]), prix: 30000, jours: 1 },
-    ];
-    for (const item of d) await db.destination.create({ data: item });
-  }
-
-  // Example departures
-  if (await db.depart.count() === 0) {
-    const prix = { koutammakou: 145000, kpalime: 65000, togoville: 30000 };
-    for (const [dest, p] of Object.entries(prix))
-      for (const jours of [15, 45])
-        await db.depart.create({
-          data: {
-            destination: dest,
-            date: new Date(Date.now() + jours * 864e5).toISOString().slice(0, 10),
-            places: 12,
-            prix: p
-          }
-        });
-  }
+  // Ensure initial destinations and departures exist (idempotent, preserves admin edits)
+  await seedDestinations(db);
+  await seedDeparts(db);
 
   const app = await NestFactory.create(AppModule);
   app.enableCors({

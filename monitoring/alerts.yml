@@ -1,0 +1,43 @@
+groups:
+  - name: detours_availability_alerts
+    interval: 30s
+    rules:
+      - alert: DetoursApiDown
+        expr: up{job="detours-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: detours-api
+        annotations:
+          summary: "L'API Détours (NestJS) est indisponible"
+          description: "Aucune réponse de detours-api sur le port 4000 depuis plus d'une minute."
+
+      - alert: DetoursWebDown
+        expr: up{job="detours-web"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          service: detours-web
+        annotations:
+          summary: "Le front-office Détours (Next.js) est indisponible"
+          description: "Le serveur Next.js ne répond plus depuis plus de 2 minutes."
+
+      - alert: DetoursDatabaseDown
+        expr: pg_up{job="detours-postgres"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: detours-db
+        annotations:
+          summary: "Base PostgreSQL Détours injoignable"
+          description: "L'exporteur PostgreSQL signale une perte de connexion avec la base detours."
+
+      - alert: PostgresHighConnections
+        expr: sum(pg_stat_activity_count) > 80
+        for: 5m
+        labels:
+          severity: warning
+          service: detours-db
+        annotations:
+          summary: "Saturation des connexions PostgreSQL"
+          description: "Plus de 80 connexions actives détectées sur PostgreSQL pendant 5 minutes."

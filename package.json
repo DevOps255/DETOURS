@@ -1,0 +1,38 @@
+{
+  "name": "detours-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plateforme de réservation et découverte touristique au Togo (Next.js + NestJS)",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "api:install": "npm --prefix api install",
+    "api:dev": "npm --prefix api run dev",
+    "api:build": "npm --prefix api run build",
+    "api:start": "npm --prefix api run start",
+    "api:migrate": "npm --prefix api run db:migrate",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "monitoring:up": "docker compose -f docker-compose.yml -f docker-compose.observability.yml up -d",
+    "monitoring:down": "docker compose -f docker-compose.yml -f docker-compose.observability.yml down"
+  },
+  "dependencies": {
+    "next": "^15.5.29",
+    "react": "^19.3.1",
+    "react-admin": "^5.15.8",
+    "react-dom": "^19.3.1",
+    "scrollreveal": "^4.0.9",
+    "swiper": "^12.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/scrollreveal": "^0.0.11",
+    "typescript": "^5.9.3"
+  }
+}

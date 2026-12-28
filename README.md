@@ -1,67 +1,74 @@
 # Détours
-Travel agency website for Togo: Next.js (`web`) and NestJS (`api`). Node 22.13 or higher.
 
-## Local Development
-1. Start the PostgreSQL database:
-   ```bash
-   docker-compose up -d
+Site d'agence de voyages dédié à la découverte du Togo : destinations, demandes de devis et réservations, avec un espace d'administration, une API NestJS/Prisma et une pile complète d'observabilité.
+
+## En un coup d'œil
+
+| Composant | Emplacement | Technologie | Rôle |
+| --- | --- | --- | --- |
+| Frontend Web | Racine (`app/`, `components/`, `lib/`, `public/`) | Next.js 15, React 19 | Site public et panneau d'administration |
+| Backend API | `api/` | NestJS 11, Prisma | API REST, réservations et accès aux données |
+| Base de données | `docker-compose.yml` | PostgreSQL 15 | Destinations, départs, réservations et demandes |
+| Observabilité | `docker-compose.observability.yml`, `monitoring/` | Prometheus, Grafana, OpenTelemetry, Loki | Métriques, traces, journaux et alertes |
+| CI/CD & Infra | `.github/workflows/`, `Dockerfile`, `nginx.conf` | GitHub Actions, Docker, Nginx, Render | Vérification continue et déploiement |
+
+Le paiement est **simulé** en développement (`PAIEMENT_SIMULE=1`) : aucune transaction réelle n'est effectuée. Consultez [DEPLOYMENT.md](DEPLOYMENT.md) avant toute mise en ligne.
+
+## Démarrage local
+
+Prérequis : Node.js 22.13 ou supérieur, npm et Docker Compose.
+
+1. Démarrez PostgreSQL depuis la racine :
+
+   ```sh
+   docker compose up -d
    ```
 
-2. Configure environment variables:
-   - In `api/`, create a `.env` file (copy from `.env.example`). Ensure `DATABASE_URL` points to your PostgreSQL instance.
-   - In `web/`, create a `.env.local` file (copy from `.env.local.example`).
+2. Copiez `api/.env.example` vers `api/.env` et `.env.local.example` vers `.env.local`. Dans `api/.env`, renseignez un `ADMIN_TOKEN` personnel et une `DATABASE_URL` compatible avec `docker-compose.yml` :
 
-3. Initialize the database:
-   ```bash
+   ```text
+   DATABASE_URL="postgresql://admin:password123@localhost:5432/detours?schema=public"
+   ```
+
+3. Installez et initialisez l'API :
+
+   ```sh
    cd api
    npm install
    npm run db:migrate
-   # Optional: import data from the old SQLite file
-   npm run db:import-sqlite
+   npm run dev
    ```
 
-4. Launch the servers:
-   - API: `cd api && npm run dev`
-   - Web: `cd web && npm install && npm run dev`
+4. Dans un autre terminal, démarrez le site directement depuis la racine :
 
-Site: http://localhost:3000. Admin Panel: http://localhost:3000/admin.
-The default password is the one defined in `ADMIN_TOKEN`.
+   ```sh
+   npm install
+   npm run dev
+   ```
 
-## Deployment on Render
-This project is configured for one-click deployment on **Render** via the `render.yaml` file.
+Le site est accessible sur <http://localhost:3000>, l'administration sur <http://localhost:3000/admin> et l'API sur <http://localhost:4000>. Le mot de passe de l'administration est la valeur de `ADMIN_TOKEN`.
 
-1. Push your code to GitHub or GitLab.
-2. On Render, go to **Blueprints** and connect your repository.
-3. Render will automatically create:
-   - A PostgreSQL database.
-   - The Backend service (API) running NestJS.
-   - The Frontend service (Web) running Next.js.
-4. Environment variables (`DATABASE_URL`, `NEXT_PUBLIC_API_URL`, etc.) are configured automatically.
-5. Once deployed, retrieve the `ADMIN_TOKEN` value from the `detours-api` service settings on Render to log into the admin panel.
+## Observabilité (Prometheus, Grafana, OpenTelemetry, Loki)
 
-## Déploiement sur Render
-Ce projet est configuré pour être déployé en un clic sur **Render** via le fichier `render.yaml`.
+Pour démarrer la pile d'observabilité en complément de PostgreSQL :
 
-1. Poussez votre code sur GitHub ou GitLab.
-2. Sur Render, allez dans **Blueprints** et connectez votre dépôt.
-3. Render créera automatiquement :
-   - Une base de données PostgreSQL.
-   - Le service Backend (API) sous NestJS.
-   - Le service Frontend (Web) sous Next.js.
-4. Les variables d'environnement (`DATABASE_URL`, `NEXT_PUBLIC_API_URL`, etc.) sont configurées automatiquement.
-5. Une fois déployé, récupérez la valeur de `ADMIN_TOKEN` dans les réglages du service `detours-api` sur Render pour vous connecter à l'admin.
+```sh
+npm run monitoring:up
+```
 
-## Architecture
-- **Database:** PostgreSQL (managed via Prisma).
-- **Containerization:** Docker Compose for local development, Render Blueprint for production.
-- **Migration:** `api/src/migrate.ts` script included to facilitate the transition from SQLite to PostgreSQL.
+- **Prometheus** : <http://localhost:9090> (`prometheus.yml`, `monitoring/alerts.yml`)
+- **Grafana** : <http://localhost:3001> (tableau de bord pré-provisionné *Détours Togo — Supervision Globale*)
+- **OpenTelemetry Collector** : ports OTLP `4317` (gRPC) et `4318` (HTTP) (`otel-collector-config.yaml`)
+- **Loki** : <http://localhost:3100> (`loki-config.yaml`)
 
-## Before Going Live
-- Replace photos in `web/public/img` (they are currently placeholders). Destinations managed in the admin accept filenames (e.g., `my_photo.jpg`) or full URLs.
-- Choose names and prices (`web/lib/data.ts`), currently invented; replace the video (`web/public/video`), validate destination texts, add real contact info.
-- Regularly backup the PostgreSQL database.
+## Documentation
 
-Original Design: Bedimcode.
+- [Architecture](ARCHITECTURE.md) — organisation de la racine, de l'API et de l'observabilité.
+- [Contribution](CONTRIBUTING.md) — installation, CI et bonnes pratiques.
+- [Déploiement](DEPLOYMENT.md) — configuration Render, Docker Compose de production et sécurité.
+- [Sécurité](SECURITY.md) — politique de sécurité et bonnes pratiques d'exploitation.
+- [Changelog](CHANGELOG.md) — historique des versions.
 
-## Payment
-Simulated: no real money is processed. Do not set `PAIEMENT_SIMULE` in production. Place official logos in `web/public/paiement/mixx.png` and `flooz.png`.
+## Crédits
+
+Design original : Bedimcode.

@@ -130,7 +130,8 @@ export class ReservationsController {
     if (r.statut) data.statut = r.statut;
     
     if (Object.keys(data).length === 0) return { id };
-    return db.reservation.update({ where: { id }, data });
+    const updated = await db.reservation.update({ where: { id }, data });
+    return { ...updated, expireLe: updated.expireLe.toString() };
   }
 
   @Get("admin/departs")

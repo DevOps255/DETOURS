@@ -26,7 +26,6 @@ services:
   - type: web
     name: detours-web
     env: node
-    rootDir: web
     buildCommand: npm install && npm run build
     startCommand: npm run start
     envVars:

@@ -1,1 +1,0 @@
-{"name":"web","private":true,"scripts":{"dev":"next dev","build":"next build","start":"next start"},"dependencies":{"next":"^15.5.29","react":"^19.3.1","react-admin":"^5.15.8","react-dom":"^19.3.1","scrollreveal":"^4.0.9","swiper":"^12.2.0"},"devDependencies":{"@types/node":"^26.6.12","@types/react":"^19.3.3","@types/scrollreveal":"^0.0.11","typescript":"^5.9.3"}}

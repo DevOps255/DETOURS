@@ -1,0 +1,35 @@
+name: Security — Dependency & Config Audit
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  audit:
+    name: NPM & Configuration Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.0"
+
+      - name: Audit root dependencies (Web)
+        run: npm audit --audit-level=high || true
+
+      - name: Audit API dependencies (NestJS)
+        working-directory: api
+        run: npm audit --audit-level=high || true
+
+      - name: Validate Prometheus & Compose configurations
+        run: |
+          docker compose -f docker-compose.yml config -q
+          docker compose -f docker-compose.yml -f docker-compose.observability.yml config -q
+          docker compose -f docker-compose.prod.yml config -q

@@ -24,7 +24,7 @@
   "dependencies": {
     "next": "^15.5.29",
     "react": "^19.3.1",
-    "react-admin": "^5.15.8",
+    "react-admin": "^5.15.9",
     "react-dom": "^19.3.1",
     "scrollreveal": "^4.0.9",
     "swiper": "^12.2.0"

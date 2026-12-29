@@ -18,7 +18,7 @@ export async function seedDestinations(prisma: PrismaClient): Promise<void> {
     },
     {
       id: "kpalime",
-      nom: "Kpalimé",
+      nom: " cascade de Kpalimé",
       region: "Plateaux",
       img: "kpalime.jpg",
       resume: "Collines verdoyantes, cascades rafraîchissantes et ateliers d'artisans réputés.",
@@ -133,8 +133,10 @@ export async function seedDestinations(prisma: PrismaClient): Promise<void> {
   for (const item of initialDestinations) {
     await prisma.destination.upsert({
       where: { id: item.id },
-      update: {},
+      update: { img: item.img },
       create: item,
     });
   }
 }
+
+

@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDestinations } from "@/lib/data";
-import { fcfa } from "@/lib/api";
-import { srcImg } from "@/components/cards";
+import { fcfa, srcImg } from "@/lib/api";
 export const generateStaticParams = async () => (await getDestinations()).map(({ slug }) => ({ slug }));
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

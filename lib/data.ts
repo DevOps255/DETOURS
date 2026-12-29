@@ -5,16 +5,20 @@ export type Destination = { id: string; slug: string; nom: string; region: strin
 
 export const getDestinations = async (): Promise<Destination[]> => {
   try {
-    const r = await fetch(API + "/destinations", { next: { revalidate: 60 } });
+    const isServer = typeof window === "undefined";
+    const options: RequestInit = isServer ? { cache: "no-store" } : {};
+    const r = await fetch(API + "/destinations", options);
     if (!r.ok) return [];
     const raw = await r.json();
     return raw.map((d: any) => ({
       ...d,
-      slug: d.id, // Use ID as slug for compatibility
-      aVoir: typeof d.aVoir === "string" ? JSON.parse(d.aVoir) : d.aVoir
+      slug: d.id,
+      aVoir: typeof d.aVoir === "string" ? JSON.parse(d.aVoir) : d.aVoir,
     }));
   } catch (e) {
-    console.error("Error loading destinations", e);
     return [];
   }
 };
+
+
+

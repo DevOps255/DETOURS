@@ -1,99 +1,75 @@
-#  Détours Togo — Tourism & Travel Platform
+# Détours Togo: Tourism & Travel Platform
 
-> A modern, full-stack web application designed for tourism discovery, trip customization, and automated bookings in Togo. Built with **Next.js 15 App Router**, **NestJS 11**, **Prisma ORM**, **PostgreSQL**, and a complete **OpenTelemetry / Prometheus / Grafana** observability stack.
+Détours Togo is a full-stack web platform designed for tourism discovery, trip customization, and automated bookings in Togo. Built with Next.js 15 App Router, NestJS 11, Prisma 6 ORM, PostgreSQL 15, and an OpenTelemetry, Prometheus, Grafana, and Loki observability stack.
 
----
+## Live Deployment Links
 
-##  System Screenshots
+Public Website: https://detours-web.onrender.com
+REST API: https://detours-api.onrender.com
+Admin Portal: https://detours-web.onrender.com/admin
 
-<div align="center">
-  <img src="public/img/home1.jpg" alt="Détours Togo Hero Banner" width="800" style="border-radius: 8px; margin-bottom: 12px;" />
-  <p><em>Hero Banner — Discover Togolese Landmarks at Your Own Pace</em></p>
-</div>
-
-<br />
-
-<div align="center">
-  <img src="public/img/place1.jpg" alt="Détours Togo Destination Grid" width="800" style="border-radius: 8px; margin-bottom: 12px;" />
-  <p><em>Destinations Showcase — Curated Spots with Real-Time Pricing & Itineraries</em></p>
-</div>
-
----
-
-##  Live Demo & Deployment Links
-
--  **Live Website (Frontend)**: [https://detours-web.onrender.com](https://detours-web.onrender.com)
--  **REST API (Backend)**: [https://detours-api.onrender.com](https://detours-api.onrender.com)
--  **Admin Portal**: [https://detours-web.onrender.com/admin](https://detours-web.onrender.com/admin) *(Authentication Token Required)*
-
----
-
-##  Architecture Overview & System Workflow
+## System Architecture
 
 ```mermaid
 graph TD
-    Client[" Client Browser (Next.js 15)"] -->|HTTP / REST| API[" NestJS 11 Backend API"]
-    Admin[" Admin Portal (React Admin)"] -->|x-admin-token| API
+    Client["Client Browser (Next.js 15)"] -->|HTTP / REST| API["NestJS 11 Backend API"]
+    Admin["Admin Portal (React Admin)"] -->|x-admin-token| API
 
-    API -->|Prisma ORM| DB[(" PostgreSQL 15 Database")]
+    API -->|Prisma ORM| DB[("PostgreSQL 15 Database")]
 
     subgraph Observability Stack
-        API -->|Metrics & Traces| OTel[" OpenTelemetry Collector (4317 / 4318)"]
-        OTel --> Prom[" Prometheus (9090)"]
-        OTel --> Loki[" Loki Logs (3100)"]
-        Prom --> Grafana[" Grafana Dashboards (3001)"]
+        API -->|Metrics & Traces| OTel["OpenTelemetry Collector (4317 / 4318)"]
+        OTel --> Prom["Prometheus (9090)"]
+        OTel --> Loki["Loki Logs (3100)"]
+        Prom --> Grafana["Grafana Dashboards (3001)"]
         Loki --> Grafana
     end
 ```
 
-### System Components
+### Components Summary
 
-| Component | Directory | Technology | Description |
+| Component | Directory | Technology | Function |
 | :--- | :--- | :--- | :--- |
-| **Frontend Web** | Root (`app/`, `components/`) | Next.js 15, React 19, Tailwind CSS | Public site, responsive UI, booking forms & Admin Portal |
-| **Backend API** | `api/` | NestJS 11, Prisma 6, Express | Secure REST API, data validation, reservation engine |
-| **Database** | `api/prisma/` | PostgreSQL 15 | Relational data persistence for destinations, departures & bookings |
-| **Observability** | `monitoring/`, Root configs | Prometheus, Grafana, OpenTelemetry, Loki | Real-time APM metrics, logs, tracing, and automated alerts |
-| **Infrastructure** | Root, `.github/` | Docker, Nginx, Render, GitHub Actions | Containerization, CI/CD pipelines, and automated cloud deployments |
+| Frontend Web | Root (`app/`, `components/`) | Next.js 15, React 19, CSS | Public site, responsive pages, booking flows, Admin Portal |
+| Backend API | `api/` | NestJS 11, Prisma 6, Express | REST API, data validation, departure & booking logic |
+| Database | `api/prisma/` | PostgreSQL 15 | Persistent storage for destinations, departures, and reservations |
+| Observability | `monitoring/`, Root configs | Prometheus, Grafana, OpenTelemetry, Loki | Real-time metrics, tracing, logging, and alerting |
+| Infrastructure | Root, `.github/` | Docker, Nginx, Render, GitHub Actions | Containerization, CI/CD pipelines, and cloud hosting |
 
----
+## Features
 
-##  Key Features
+Destination Catalog: Browse destinations filtered by region (Maritime, Plateaux, Centrale, Kara, Savanes).
+Automated Slot Locking: Temporary 15-minute slot reservation mechanism for trip departures.
+Payment Flow Simulation: Mobile money simulation (Mixx by Yas, Flooz).
+Custom Quotes: Dynamic forms for personalized tourist inquiries.
+Admin Dashboard: Built-in React-Admin interface for managing destinations, departures, and reservations.
+Full Observability: Native APM metrics, logs, and trace collection.
 
--  **Destination Exploration**: Filter destinations by region (Maritime, Plateaux, Centrale, Kara, Savanes).
--  **Automated Slot Reservation**: 15-minute temporary reservation lock engine for trip departures.
--  **Payment Gateway Integration**: Simulated mobile money flow (Mixx by Yas, Flooz).
--  **Custom Quote Requests**: Dynamic forms for tailored tourist trips.
--  **Built-In Admin Portal**: React-Admin interface to manage destinations, departures, and customer bookings.
--  **Enterprise Observability**: End-to-end metrics, tracing, and logging via OpenTelemetry, Prometheus, and Grafana.
-
----
-
-##  Quick Start & Local Installation
+## Local Installation
 
 ### Prerequisites
-- **Node.js**: `v22.13.0` or higher
-- **npm**: `v10.0.0` or higher
-- **Docker & Docker Compose**: Installed and running
 
-### 1. Clone the Repository & Configure Environment
+Node.js: v22.13.0 or higher
+npm: v10.0.0 or higher
+Docker & Docker Compose: Installed and running
+
+### 1. Repository Setup & Environment Configuration
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/DevOps255/DETOURS.git
 cd DETOURS
 ```
 
-Create local environment configuration files from templates:
+Initialize environment configuration files:
 
 ```bash
-# Copy root environment configuration
 cp .env.example .env
-
-# Copy API environment configuration
 cp api/.env.example api/.env
 ```
 
-Ensure your `api/.env` contains the required settings:
+Verify your `api/.env` settings:
 
 ```env
 PORT=4000
@@ -103,15 +79,13 @@ PAIEMENT_SIMULE=1
 DATABASE_URL="postgresql://admin:password123@localhost:5432/detours?schema=public"
 ```
 
-### 2. Start PostgreSQL Database
-
-Start local PostgreSQL container via Docker Compose:
+### 2. Start PostgreSQL Container
 
 ```bash
 docker compose up -d
 ```
 
-### 3. Initialize & Start Backend API
+### 3. Initialize & Launch Backend API
 
 ```bash
 cd api
@@ -120,22 +94,20 @@ npm run db:migrate
 npm run dev
 ```
 
-*The API server will start on `http://localhost:4000`.*
+The API server runs at http://localhost:4000.
 
-### 4. Start Frontend Application
+### 4. Launch Frontend Web Application
 
-In a new terminal window at the project root:
+Open a new terminal at the project root:
 
 ```bash
 npm install
 npm run dev
 ```
 
-*The website will be available at `http://localhost:3000` and Admin Portal at `http://localhost:3000/admin`.*
+The website runs at http://localhost:3000 and the Admin Portal at http://localhost:3000/admin.
 
----
-
-##  REST API Documentation
+## REST API Reference
 
 ### Public Endpoints
 
@@ -143,57 +115,47 @@ npm run dev
 | :--- | :--- | :--- |
 | `GET` | `/destinations` | List all tourist destinations |
 | `GET` | `/destinations/:id` | Retrieve single destination details |
-| `GET` | `/departs?destination=:slug` | List available trip departures for a destination |
+| `GET` | `/departs?destination=:slug` | List available trip departure dates |
 | `POST` | `/reservations` | Reserve departure slots (held for 15 minutes) |
-| `POST` | `/reservations/:id/paiement` | Process simulated payment for a reservation |
+| `POST` | `/reservations/:id/paiement` | Process simulated payment |
 | `POST` | `/demandes` | Submit custom quote request |
 | `POST` | `/abonnes` | Subscribe to newsletter |
 
-### Admin Endpoints *(Requires Header `x-admin-token: <ADMIN_TOKEN>`)*
+### Admin Endpoints (Header: `x-admin-token: <ADMIN_TOKEN>`)
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET / POST` | `/admin/destinations` | Retrieve or create destinations |
-| `PATCH / DELETE` | `/admin/destinations/:id` | Update or remove a destination |
-| `GET / POST` | `/admin/departs` | Manage trip departure schedules |
-| `GET / PATCH` | `/admin/reservations` | Review and update booking statuses |
-| `GET / PATCH` | `/admin/demandes` | Review and update custom quote requests |
+| `PATCH / DELETE` | `/admin/destinations/:id` | Update or delete a destination |
+| `GET / POST` | `/admin/departs` | Create and manage departure schedules |
+| `GET / PATCH` | `/admin/reservations` | Retrieve and update customer reservations |
+| `GET / PATCH` | `/admin/demandes` | Retrieve and update custom quote requests |
 
----
+## Observability Stack
 
-##  Observability & Monitoring
-
-To spin up the complete telemetry monitoring stack (Prometheus, Grafana, OpenTelemetry Collector, Loki):
+To launch Prometheus, Grafana, OpenTelemetry Collector, and Loki:
 
 ```bash
 npm run monitoring:up
 ```
 
-- **Grafana Dashboard**: [http://localhost:3001](http://localhost:3001) *(Pre-configured "Détours Togo — Supervision Globale" panel)*
-- **Prometheus Metrics**: [http://localhost:9090](http://localhost:9090)
-- **Loki Log Aggregator**: [http://localhost:3100](http://localhost:3100)
-- **OpenTelemetry Collector**: Ports `4317` (gRPC) & `4318` (HTTP)
+Grafana Dashboards: http://localhost:3001
+Prometheus Metrics: http://localhost:9090
+Loki Log Aggregator: http://localhost:3100
+OpenTelemetry Collector: Ports 4317 (gRPC) & 4318 (HTTP)
 
----
+## Cloud Deployment
 
-##  Production Deployment
+### Render Blueprint
 
-### Render Blueprint (1-Click Automated Deployment)
+The repository contains a production `render.yaml` Blueprint specification.
 
-This repository includes a production-ready `render.yaml` Blueprint definition.
+1. Connect repository on Render.com.
+2. Select New Blueprint.
+3. Render automatically provisions PostgreSQL (`detours-db`), API (`detours-api`), and Web (`detours-web`).
 
-1. Sign in to [Render.com](https://render.com).
-2. Click **New +** ➔ **Blueprint**.
-3. Connect your GitHub repository.
-4. Render will automatically provision:
-   - **PostgreSQL Database** (`detours-db`)
-   - **NestJS API Service** (`detours-api`) with automatic Prisma migrations (`prisma migrate deploy`)
-   - **Next.js Web Service** (`detours-web`)
+## License
 
----
-
-##  License & Credits
-
-- **Original UI Design**: Bedimcode
-- **Developed & Maintained by**: Détours Togo Engineering Team
-- **License**: MIT License
+Original UI Design: Bedimcode
+Project: Détours Togo
+License: MIT

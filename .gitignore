@@ -5,8 +5,11 @@ coverage
 *.db
 *.log
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+!.env.local.example
+api/.env
 .DS_Store
 thumbs.db
+
 

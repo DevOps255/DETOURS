@@ -3,9 +3,9 @@ services:
     image: postgres:15-alpine
     container_name: detours_db
     environment:
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: password123
-      POSTGRES_DB: detours
+      POSTGRES_USER: ${POSTGRES_USER:-detours_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_secure_password}
+      POSTGRES_DB: ${POSTGRES_DB:-detours_db}
     ports:
       - "5432:5432"
     volumes:
@@ -13,3 +13,4 @@ services:
 
 volumes:
   postgres_data:
+

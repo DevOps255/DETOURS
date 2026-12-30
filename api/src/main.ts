@@ -15,8 +15,12 @@ async function main() {
   }
 
   // Ensure initial destinations and departures exist (idempotent, preserves admin edits)
-  await seedDestinations(db);
-  await seedDeparts(db);
+  try {
+    await seedDestinations(db);
+    await seedDeparts(db);
+  } catch (e: any) {
+    console.warn("Seeding initial data bypassed or database issue:", e?.message ?? e);
+  }
 
   const app = await NestFactory.create(AppModule);
   app.enableCors({

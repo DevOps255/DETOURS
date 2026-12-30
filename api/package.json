@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "prisma generate && tsc",
-    "start": "node dist/main.js",
+    "start": "prisma migrate deploy && node dist/main.js",
     "dev": "prisma generate && tsc && node dist/main.js",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
